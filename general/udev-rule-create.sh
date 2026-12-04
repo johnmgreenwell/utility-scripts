@@ -25,7 +25,7 @@ SERIAL=$(udevadm info -a -p "$SYSFS_PATH" | grep -m1 "ATTRS{serial}" | awk -F'==
 
 echo "Using $RULE_FILE..."
 echo "Creating udev rule..."
-echo "SUBSYSTEM==\"usb\", ATTR{idVendor}==\"$ID_VENDOR\", ATTR{idProduct}==\"$ID_PRODUCT\", ATTR{serial}==\"$SERIAL\", SYMLINK+=\"${DEVICE_NAME}\"" | sudo tee -a "$RULE_FILE" > /dev/null
+echo "SUBSYSTEM==\"usb\", ATTR{idVendor}==\"$ID_VENDOR\", ATTR{idProduct}==\"$ID_PRODUCT\", ATTR{serial}==\"$SERIAL\", SYMLINK+=\"${DEVICE_NAME}\"" | tee -a "$RULE_FILE" > /dev/null
 echo "Reloading udev rules..."
 udevadm control --reload-rules
 udevadm trigger
