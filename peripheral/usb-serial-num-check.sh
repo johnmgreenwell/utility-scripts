@@ -10,22 +10,27 @@ usage() {
   echo "If no device is specified, /dev/ttyACM0 is checked as a default."
 }
 
-if [ ! -e $SERIAL_DEVICE ]; then
-  echo "No USB serial device supplied, and /dev/ttyACM0 not attached."
-  usage
+if [ ! -e "$SERIAL_DEVICE" ]; then
+  echo "No USB serial device supplied, and /dev/ttyACM0 not attached." >&2
+  usage >&2
   exit 1
 fi
 
-if [[ ! -c "$SERIAL_DEVICE" || ! -r "$SERIAL_DEVICE" ]]; then
-  echo "Error encountered attempting to read $SERIAL_DEVICE."
-  usage
+if [ ! -c "$SERIAL_DEVICE" ]; then
+  echo "Error: '$SERIAL_DEVICE' is not a character device." >&2
   exit 2
 fi
 
-SERIAL_NUMBER=$(udevadm info --name=$SERIAL_DEVICE | grep SERIAL_SHORT | sed 's/.*SHORT=//')
+if [ ! -r "$SERIAL_DEVICE" ]; then
+  echo "Error encountered attempting to read '$SERIAL_DEVICE'." >&2
+  exit 2
+fi
+
+SERIAL_NUMBER=$(udevadm info --query=property --name="$SERIAL_DEVICE" 2>/dev/null \
+  | awk -F= '$1 == "ID_SERIAL_SHORT" { print $2; exit }')
 
 if [ -z "$SERIAL_NUMBER" ]; then
-  echo "Error: No serial number found for device '$SERIAL_DEVICE'."
+  echo "Error: No serial number found for device '$SERIAL_DEVICE'." >&2
   exit 3
 fi
 
