@@ -11,7 +11,7 @@ usage() {
 }
 
 if [ ! -e "$SERIAL_DEVICE" ]; then
-  echo "No USB serial device supplied, and /dev/ttyACM0 not attached." >&2
+  echo "Error: Device '$SERIAL_DEVICE' does not exist." >&2
   usage >&2
   exit 1
 fi
