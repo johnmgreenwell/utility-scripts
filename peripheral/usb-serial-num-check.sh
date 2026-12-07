@@ -4,6 +4,8 @@
 
 SERIAL_DEVICE=${1:-"/dev/ttyACM0"}
 
+command -v udevadm >/dev/null 2>&1 || { echo "Command 'udevadm' not found."; exit 1; }
+
 usage() {
   echo "Usage: $0 [SERIAL_DEVICE]"
   echo "Example: $0 /dev/ttyACM0"
@@ -13,17 +15,17 @@ usage() {
 if [ ! -e "$SERIAL_DEVICE" ]; then
   echo "Error: Device '$SERIAL_DEVICE' does not exist." >&2
   usage >&2
-  exit 1
+  exit 2
 fi
 
 if [ ! -c "$SERIAL_DEVICE" ]; then
   echo "Error: '$SERIAL_DEVICE' is not a character device." >&2
-  exit 2
+  exit 3
 fi
 
 if [ ! -r "$SERIAL_DEVICE" ]; then
   echo "Error encountered attempting to read '$SERIAL_DEVICE'." >&2
-  exit 2
+  exit 4
 fi
 
 SERIAL_NUMBER=$(udevadm info --query=property --name="$SERIAL_DEVICE" 2>/dev/null \
@@ -31,7 +33,7 @@ SERIAL_NUMBER=$(udevadm info --query=property --name="$SERIAL_DEVICE" 2>/dev/nul
 
 if [ -z "$SERIAL_NUMBER" ]; then
   echo "Error: No serial number found for device '$SERIAL_DEVICE'." >&2
-  exit 3
+  exit 5
 fi
 
 echo "$SERIAL_NUMBER"
