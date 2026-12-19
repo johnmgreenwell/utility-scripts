@@ -5,13 +5,14 @@
 PORT_NUM="${1:-3389}"
 
 [ $(id -u) -ne 0 ] && { echo "This script requires admin privileges."; exit 1; }
+[[ "$PORT_NUM" =~ ^[0-9]+$ ]] || { echo "Invalid port number format."; exit 2; }
 
 if which xrdp >/dev/null 2>&1; then
   echo "XRDP is already installed."
 else
   echo "Installing XRDP."
-  apt update || { echo "Failed to update. Exiting..."; exit 2; }
-  apt install xrdp -y || { echo "Failed to install xrdp."; exit 3; }
+  apt update || { echo "Failed to update. Exiting..."; exit 3; }
+  apt install xrdp -y || { echo "Failed to install xrdp."; exit 4; }
   echo "gnome-session" > ~/.xsession
   adduser xrdp ssl-cert
   systemctl enable xrdp
@@ -23,8 +24,7 @@ if which xrdp >/dev/null 2>&2; then
   ufw allow $PORT_NUM
   systemctl restart ssh
 else
-  echo "Failed to install XRDP."
-  exit 2
+  echo "Failed to install XRDP."; exit 5
 fi
 
 exit 0
