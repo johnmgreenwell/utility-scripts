@@ -4,7 +4,13 @@
 
 APP_LIST="$1"
 
-[ "$#" -eq 1 ] || { echo "Usage: $0 <APP_LIST_FILE>"; exit 1; }
+usage() {
+  echo "Usage: $0 <APP_LIST_FILE>"
+  echo "Example: $0 my-list-of-programs.txt"
+  echo "Application list file is expected as a newline-separated simple list text file."
+}
+
+[ "$#" -eq 1 ] || { usage >&2; exit 1; }
 [ "$(id -u)" -ne 0 ] && { echo "This script requires admin privileges."; exit 2; }
 [[ ! -f "$APP_LIST" ]] && { echo "App list file \"$APP_LIST\" not found. Exiting..."; exit 3; }
 
