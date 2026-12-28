@@ -6,7 +6,7 @@ PORT_NUM="${1:-3389}"
 
 usage() {
   echo "Usage: $0 [PORT_NUM]"
-  echo "Example: $0 3389"
+  echo "Example: sudo $0 3389"
 }
 
 [ $(id -u) -ne 0 ] && { echo "This script requires admin privileges."; usage; exit 1; }
