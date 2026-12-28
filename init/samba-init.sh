@@ -7,14 +7,19 @@ USER="${1:-pi}"
 MOUNT="${2:-/mnt/hdd1}"
 DEVICE="$3"
 
-[ $(id -u) -ne 0 ] && { echo "This script requires admin privileges."; exit 1; }
+usage() {
+  echo "Usage: $0 [USERNAME] [MOUNT_DIRECTORY] <DEVICE_FILE>"
+  echo "Example: sudo $0 username /mnt/hdd /dev/sda1"
+}
+
+[ $(id -u) -ne 0 ] && { echo "This script requires admin privileges."; usage; exit 1; }
 
 if which samba >/dev/null 2>&1; then
   echo "Samba is already installed."
   exit 0
 else
   echo "Installing samba."
-  apt install samba -y || { echo "Failed to install samba."; exit 2; }
+  apt install samba -y || { echo "Package manager failed to install samba."; exit 2; }
 fi
 
 mkdir -p "$MOUNT/shared"
