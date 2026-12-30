@@ -4,14 +4,19 @@
 
 PORT_NUM="${1:-22}"
 
-[ $(id -u) -ne 0 ] && { echo "This script requires admin privileges."; exit 1; }
+usage() {
+  echo "Usage: $0 <PORT_NUM>"
+  echo "Example: sudo $0 22"
+}
+
+[ $(id -u) -ne 0 ] && { echo "This script requires admin privileges."; usage; exit 1; }
 
 if which ssh >/dev/null 2>&1; then
   echo "OpenSSH is already installed."
 else
   echo "Installing OpenSSH."
-  apt update || { echo "Failed to update. Exiting..."; exit 2; }
-  apt install openssh-client -y && apt install openssh-server -y || { echo "Failed to install openssh."; exit 3; }
+  apt update || { echo "Package manager failed to update. Exiting..."; exit 2; }
+  apt install openssh-client -y && apt install openssh-server -y || { echo "Package manager failed to install openssh. Exiting..."; exit 3; }
 fi
 
 echo "Setting SSH firewall port allowance to $PORT_NUM..."
